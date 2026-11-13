@@ -1,0 +1,2847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
+    <meta name="description" content="Five decks of drones, pulses, noise and arpeggios to layer into a slowly changing soundscape, with reverb and saved sets.">
+    <title>Global Noise</title>
+    <link rel="icon" href="favicon.ico" sizes="32x32">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <style>
+        /* ---------- pteroscillator shared standard ---------- */
+        :root {
+            --bg: #000;
+            --surface: #0a0a0a;
+            --surface-2: #141414;
+            --line: #1a1a1a;
+            --border: #4d4d4d;
+            --border-hover: #999;
+            --text-dim: #808080;
+            --text-mid: #ccc;
+            --text: #fff;
+            --hover-bg: #0d0d0d;
+            --active-bg: #1a1a1a;
+            --danger-bg: #1a0000;
+            --danger-border: #800000;
+            --danger-text: #ff6666;
+            --danger-hover-bg: #330000;
+            --danger-hover-border: #cc0000;
+            --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            --edge: 40px;
+            --header-h: 116px;
+            --panel-top: 84px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font);
+        }
+
+        button, input, select, a {
+            font-family: inherit;
+        }
+
+        button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+            outline: 1px solid var(--text) !important;
+            outline-offset: 2px;
+        }
+
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding: calc(var(--edge) + env(safe-area-inset-top, 0px)) calc(var(--edge) + env(safe-area-inset-right, 0px)) 0 calc(var(--edge) + env(safe-area-inset-left, 0px));
+            pointer-events: none;
+        }
+
+        .header > * {
+            pointer-events: auto;
+        }
+
+        .header.solid {
+            background: var(--bg);
+            padding-bottom: 16px;
+        }
+
+        .page-title {
+            font-size: 11px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-shrink: 0;
+            margin-left: auto;
+        }
+
+        .menu-btn {
+            display: block;
+            background: none;
+            border: none;
+            padding: 8px;
+            margin: -8px;
+            color: var(--border-hover);
+            cursor: pointer;
+            line-height: 0;
+            transition: color 0.3s;
+        }
+
+        .menu-btn:hover,
+        .menu-btn[aria-expanded="true"] {
+            color: var(--text);
+            background: none;
+        }
+
+        .menu-btn svg {
+            display: block;
+        }
+
+        .panel {
+            position: fixed;
+            z-index: 101; /* above the header bar */
+            top: calc(var(--panel-top) + env(safe-area-inset-top, 0px));
+            right: calc(var(--edge) + env(safe-area-inset-right, 0px));
+            width: 220px;
+            max-height: calc(100vh - var(--panel-top) - var(--edge));
+            max-height: calc(100dvh - var(--panel-top) - var(--edge) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.85);
+            border: 1px solid var(--line);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .panel[hidden] {
+            display: none;
+        }
+
+        .panel::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .panel::-webkit-scrollbar-thumb {
+            background: var(--border);
+        }
+
+        .qr {
+            display: block;
+            width: 160px;
+            height: 160px;
+            margin: 0 auto;
+            flex-shrink: 0;
+        }
+
+        .panel-section {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding-top: 16px;
+            border-top: 1px solid var(--line);
+        }
+
+        .btn,
+        .btn-start,
+        .btn-small {
+            display: inline-block;
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--text);
+            text-transform: uppercase;
+            text-decoration: none;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn {
+            padding: 8px 20px;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        .btn-small {
+            padding: 4px 8px;
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+
+        .btn-start {
+            background: var(--bg); /* stays readable over a canvas */
+            width: 104px;
+            height: 36px;
+            padding: 0;
+            font-size: 14px;
+            letter-spacing: 2px;
+        }
+
+        .btn:hover,
+        .btn-start:hover,
+        .btn-small:hover {
+            border-color: var(--border-hover);
+            background: var(--hover-bg);
+        }
+
+        .btn.active,
+        .btn-start.active,
+        .btn-small.active {
+            border-color: var(--text);
+            background: var(--active-bg);
+        }
+
+        .btn.danger {
+            background: var(--danger-bg);
+            border-color: var(--danger-border);
+            color: var(--danger-text);
+        }
+
+        .btn.danger:hover {
+            background: var(--danger-hover-bg);
+            border-color: var(--danger-hover-border);
+        }
+
+        .panel .btn {
+            width: 100%;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 28px; /* hit area */
+            margin: 0;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 1px;
+            background: var(--border);
+        }
+
+        input[type="range"]::-moz-range-track {
+            height: 1px;
+            background: var(--border);
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 17px;
+            height: 17px;
+            margin-top: -8px; /* (1 - 17) / 2 */
+            border: none;
+            border-radius: 50%;
+            background: var(--text);
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 17px;
+            height: 17px;
+            border: none;
+            border-radius: 50%;
+            background: var(--text);
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        input[type="range"]::-moz-range-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .label {
+            font-size: 11px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .value {
+            font-size: 11px;
+            color: var(--text-dim);
+            font-variant-numeric: tabular-nums;
+            text-align: right;
+        }
+
+        .control-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        @media (max-width: 768px) {
+            :root {
+                --edge: 16px;
+                --header-h: 56px;
+                --panel-top: 64px;
+            }
+
+            .header {
+                padding-top: calc(10px + env(safe-area-inset-top, 0px));
+            }
+
+            .header.solid {
+                padding-bottom: 10px;
+            }
+
+            .panel {
+                left: calc(var(--edge) + env(safe-area-inset-left, 0px));
+                width: auto;
+            }
+
+            input[type="range"] {
+                height: 44px;
+            }
+
+            input[type="range"]::-webkit-slider-thumb {
+                width: 25px;
+                height: 25px;
+                margin-top: -12px;
+            }
+
+            input[type="range"]::-moz-range-thumb {
+                width: 25px;
+                height: 25px;
+            }
+
+            .btn {
+                min-height: 40px;
+            }
+
+            .btn-small {
+                min-width: 36px;
+                min-height: 36px;
+            }
+        }
+        /* ---------- end of shared standard ---------- */
+
+        body {
+            min-height: 100vh;
+            min-height: 100dvh;
+            overflow-x: hidden;
+        }
+
+        .panel .exit-link {
+            flex: none;
+            padding: 8px 20px;
+            font-size: 12px;
+        }
+
+        .bottom-bar {
+            display: none; /* one-deck view only */
+        }
+
+        @media (max-width: 1150px) {
+            .bottom-bar {
+                position: fixed;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                z-index: 10;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 8px calc(12px + env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
+                background: rgba(0, 0, 0, 0.9);
+            }
+
+            .footer-deck-btns {
+                display: flex;
+                gap: 8px;
+                align-items: center;
+            }
+            .footer-deck-btns .btn {
+                min-width: 36px;
+                min-height: 36px;
+                padding: 4px 12px;
+            }
+            .footer-deck-btns .btn.active {
+                background: #555 !important;
+                border-color: var(--border) !important;
+            }
+            .footer-deck-btns .btn.selected:not(.active) {
+                background: none !important;
+                border-color: var(--text) !important;
+                color: var(--text) !important;
+            }
+            .footer-deck-btns .btn.active.selected {
+                background: #555 !important;
+                border-color: var(--text) !important;
+                color: var(--text) !important;
+            }
+        }
+
+        /* ── Player card ── */
+        .player {
+            border: none;
+            border-radius: 0;
+            padding: 0;
+            background: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            min-width: 0;
+        }
+
+        /* ── Row ── */
+        .row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .row-label {
+            font-size: 11px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            min-width: 64px;
+            flex-shrink: 0;
+        }
+
+        .row-value {
+            font-size: 11px;
+            color: var(--text-dim);
+            font-variant-numeric: tabular-nums;
+            min-width: 38px;
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .row-slider {
+            flex: 1;
+            min-width: 0;
+        }
+
+        /* ── Button ── */
+        /* GN buttons use the standard small size (4px 8px, 11px) */
+        .btn {
+            flex: 1;
+            padding: 4px 8px;
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            border-color: var(--border-hover);
+            background: var(--hover-bg);
+        }
+
+        .btn.active {
+            border-color: var(--text);
+            background: #333;
+            color: var(--text);
+        }
+
+        .btn.selected {
+            border-color: var(--border-hover);
+            background: none;
+            color: var(--text-dim);
+        }
+
+        .btn.slot-used {
+            border-color: #b3b3b3;
+            background: var(--hover-bg);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 6px;
+        }
+
+        /* ── Player section block ── */
+        .player-section {
+            margin: 0;
+            padding: 10px 20px;
+        }
+
+        /* ── Noise section grain background ── */
+        .noise-section {
+            position: relative;
+            overflow: hidden;
+            background: #141208 url('perlin-600x600px.svg') repeat center / 600px !important;
+            background-blend-mode: soft-light;
+        }
+        .noise-section > *:not(style) {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* ── User settings section tint ── */
+        .user-settings-section.player-section {
+            background: #2d1300 !important;
+            margin-top: 24px !important;
+        }
+        @media (max-width: 1150px) {
+            .user-settings-section.player-section {
+                margin-top: 12px !important;
+            }
+        }
+
+        /* ── Reverb section tints ── */
+        .reverb-send-section.player-section {
+            background: #0f1e3e !important;
+        }
+        .reverb-master-section.player-section {
+            background: #0f1e3e !important;
+        }
+
+        /* ── Section label ── */
+        .section-label {
+            font-size: 11px;
+            color: var(--text-mid);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0;
+        }
+
+        /* ── Harmonics grid ── */
+        .harmonics-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+
+        .harmonic-col {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 4px;
+            width: 100%;
+        }
+
+        .harmonic-col-label {
+            font-size: 9px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-align: center;
+        }
+
+        /* in a column, flex: 1 would squash the slider to zero height */
+        .harmonic-col input[type="range"] {
+            flex: none;
+        }
+
+        .harmonic-col .hval {
+            font-size: 9px;
+            color: var(--text-dim);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* ── Layout ── */
+        .players-area {
+            display: flex;
+            justify-content: center;
+            padding: 40px;
+            padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px));
+            padding-bottom: 80px;
+        }
+
+        .players-inner {
+            display: grid;
+            grid-template-columns: repeat(3, 340px);
+            gap: 24px;
+            justify-content: center;
+            align-items: start;
+            width: 100%;
+        }
+
+        /* ── Deck wrapper ── */
+        .deck {
+            width: 340px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .deck-title {
+            font-size: 11px;
+            font-weight: normal;
+            letter-spacing: 1px;
+            text-align: center;
+            text-transform: uppercase;
+            padding: 4px 8px;
+            color: var(--text);
+            user-select: none;
+            border: 1px solid var(--border);
+            background: none;
+            width: calc((300px - 24px) / 5);
+            box-sizing: border-box;
+        }
+        .deck-title.active {
+            border-color: var(--border);
+            background: #333;
+        }
+        @keyframes deck-jiggle {
+            0%   { transform: scale(1); }
+            30%  { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+        .deck-title.jiggle {
+            animation: deck-jiggle 0.25s ease-out;
+        }
+        .deck-numbers-row {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: repeat(3, 340px);
+            gap: 0 24px;
+            justify-content: center;
+            align-items: center;
+            margin-top: -16px;
+            margin-bottom: 8px;
+        }
+        .deck-numbers-row .deck-title {
+            grid-row: 1;
+            justify-self: center;
+        }
+
+        [data-param="masterOn"] {
+            display: none;
+        }
+
+        /* ── Deck hidden (both desktop and mobile) ── */
+        .deck--hidden {
+            display: none !important;
+        }
+
+        /* ── Decks switcher ── */
+        .decks-switcher {
+            display: flex;
+            grid-column: 2; /* sits under deck 2 on desktop */
+            margin-top: -24px;
+        }
+
+        .decks-switcher .deck-nav-btns {
+            display: flex; /* visible on desktop for 5-deck selector */
+            width: 100%;
+        }
+
+        /* ── Desktop deck selector indicator ── */
+        .deck-selector-track {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            width: 100%;
+        }
+        .deck-selector-indicator {
+            position: absolute;
+            bottom: -3px;
+            height: 2px;
+            background: rgba(255,255,255,0.7);
+            pointer-events: none;
+            transition: left 0.25s ease, width 0.25s ease;
+        }
+        .deck-selector-track .btn.active {
+            border-color: var(--border);
+        }
+        .deck-arrow {
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border: none;
+            background: none;
+            cursor: pointer;
+            opacity: 0.6;
+            transition: opacity 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .deck-arrow--left {
+            grid-column: 1;
+            grid-row: 1;
+            justify-self: start;
+        }
+        .deck-arrow--right {
+            grid-column: 3;
+            grid-row: 1;
+            justify-self: end;
+        }
+        .deck-arrow:hover {
+            opacity: 1;
+        }
+        .deck-arrow.hidden {
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        /* ── Reverb card (desktop: centred under decks, same column as switcher) ── */
+        .reverb-card-wrapper {
+            grid-column: 2;
+        }
+
+        /* ── Set Save panel (desktop: same column as switcher) ── */
+        .set-save-wrapper {
+            grid-column: 2;
+            margin-top: -24px;
+        }
+        .set-save-wrapper .player-section {
+            background: #602b05 !important;
+        }
+
+        /* ── Disabled row ── */
+        .row.disabled, .disabled {
+            pointer-events: none;
+        }
+
+        /* ── Phone ── */
+        @media (max-width: 1150px) {
+            [data-param="masterOn"] {
+                display: inline-block;
+            }
+            .players-area {
+                padding: 6px;
+                padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px));
+                padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+            }
+
+            .players-inner {
+                max-width: 640px;
+                margin: 0 auto;
+            }
+            .player {
+                padding: 0;
+                gap: 0;
+            }
+            .player-section {
+                margin: 0;
+                padding: 10px 12px;
+            }
+
+
+            .players-inner {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .deck {
+                width: 100%;
+            }
+
+            .decks-switcher {
+                display: none !important;
+            }
+
+            .reverb-card-wrapper {
+                grid-column: 1;
+                margin-top: 12px;
+                display: flex !important;
+            }
+
+            .set-save-wrapper {
+                grid-column: 1;
+                margin-top: 0;
+            }
+
+            .deck-title, .deck-numbers-row {
+                display: none; /* hidden on mobile, switcher handles labelling */
+            }
+
+            input[type="range"]::-webkit-slider-thumb:active {
+                transform: scale(1.4);
+            }
+            input[type="range"]::-moz-range-thumb:active {
+                transform: scale(1.4);
+            }
+
+            .decks-switcher .deck-nav-btns {
+                display: flex;
+                width: 100%;
+            }
+        }
+
+        .players-area.dimmed {
+            opacity: 0.3;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header solid">
+        <div class="page-title">Global Noise</div>
+        <div class="header-actions">
+            <button class="btn-start" id="toggle">Start</button>
+            <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="panel"><svg width="28" height="28" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="currentColor"/><rect x="11" y="12.5" width="18" height="3" fill="#000"/><rect x="11" y="18.5" width="18" height="3" fill="#000"/><rect x="11" y="24.5" width="18" height="3" fill="#000"/></svg></button>
+        </div>
+    </header>
+
+    <div class="panel" id="panel" hidden>
+        <img src="pteroscillator-QRcode.svg" class="qr" width="160" height="160" alt="QR code to pteroscillator.github.io">
+        <a class="btn exit-link" href="https://pteroscillator.github.io/">Exit</a>
+    </div>
+
+    <div class="players-area">
+        <div class="players-inner" id="playersArea"></div>
+    </div>
+    <div class="bottom-bar">
+        <div class="footer-deck-btns" id="footer-deck-btns"></div>
+    </div>
+
+    <script>
+    // ── Utilities ─────────────────────────────────────────────────────────────
+
+    function debounce(fn, ms) {
+        let timer;
+        return function(...args) {
+            clearTimeout(timer);
+            timer = setTimeout(() => fn.apply(this, args), ms);
+        };
+    }
+
+    // ── Constants ──────────────────────────────────────────────────────────────
+
+    // C pentatonic major across 10-10000 Hz range
+    const PENTATONIC_SEMITONES = [0, 2, 4, 7, 9];
+    const PENTATONIC_FREQS = (() => {
+        const freqs = [];
+        for (let octave = 0; octave <= 10; octave++) {
+            for (const semi of PENTATONIC_SEMITONES) {
+                const midi = octave * 12 + semi;
+                const freq = 440 * Math.pow(2, (midi - 69) / 12);
+                if (freq >= 10 && freq <= 10000) freqs.push(freq);
+            }
+        }
+        return freqs.sort((a, b) => a - b);
+    })();
+
+    function snapToPentatonic(freq) {
+        let closest = PENTATONIC_FREQS[0];
+        let minDist = Math.abs(freq - closest);
+        for (const f of PENTATONIC_FREQS) {
+            const d = Math.abs(freq - f);
+            if (d < minDist) { minDist = d; closest = f; }
+        }
+        return closest;
+    }
+
+    function effectiveFreq(p) {
+        return (p.arpEnabled && p.arpCurrentFreq !== null) ? p.arpCurrentFreq : p.freqHz;
+    }
+
+    function sliderToFreq(val) {
+        const min = Math.log(10), max = Math.log(10000);
+        return Math.exp(min + (val / 1000) * (max - min));
+    }
+
+    function freqToSlider(freq) {
+        const min = Math.log(10), max = Math.log(10000);
+        return Math.round(((Math.log(freq) - min) / (max - min)) * 1000);
+    }
+
+    const HARMONIC_MULTS  = [2, 3, 4, 5, 6];
+    const HARMONIC_LABELS = ['2nd', '3rd', '4th', '5th', '6th'];
+
+    // ── AudioContext ───────────────────────────────────────────────────────────
+    let audioCtx = null;
+    function getAudioCtx() {
+        if (!audioCtx) {
+            // iOS: play through the silent switch (Safari 16.4+)
+            try {
+                if (navigator.audioSession) navigator.audioSession.type = 'playback';
+            } catch (e) {}
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            initReverb(audioCtx);
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+    }
+
+    // ── Global reverb state ───────────────────────────────────────────────────
+    const reverb = {
+        enabled: true,
+        size: 4.4,   // impulse duration in seconds
+        decay: 9,    // impulse decay exponent
+        mix: 1.0,    // wet output gain 0-1 (fixed at 1)
+        input: null,     // GainNode - all sends feed here
+        convolver: null, // ConvolverNode
+        wetGain: null,   // GainNode - controls wet level → destination
+    };
+
+    function makeImpulseBuffer(ctx, duration, decay) {
+        const len = Math.ceil(ctx.sampleRate * duration);
+        const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+        for (let c = 0; c < 2; c++) {
+            const d = buf.getChannelData(c);
+            for (let i = 0; i < len; i++)
+                d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+        }
+        return buf;
+    }
+
+    function initReverb(ctx) {
+        reverb.input     = ctx.createGain();
+        reverb.convolver = ctx.createConvolver();
+        reverb.wetGain   = ctx.createGain();
+
+        reverb.convolver.buffer = makeImpulseBuffer(ctx, reverb.size, reverb.decay);
+        reverb.wetGain.gain.value = reverb.enabled ? reverb.mix : 0;
+
+        reverb.input.connect(reverb.convolver);
+        reverb.convolver.connect(reverb.wetGain);
+        reverb.wetGain.connect(ctx.destination);
+    }
+
+    function reverbSendGainValue(p) {
+        return (p.reverbEnabled && reverb.enabled) ? p.reverbSend : 0;
+    }
+
+    // ── Player state ──────────────────────────────────────────────────────────
+    const players = [];
+
+    const DECK_DEFAULTS = [
+        { // Deck 1
+            volume: 0.77, waveform: 'sine', freqEnabled: true, freqVolume: 0.87,
+            freqHz: 24, scaleSync: false, harmonics: [24, 0, 18, 12, 13],
+            noiseEnabled: false, noiseLevel: 0.57, noiseColor: 10,
+            noiseBass: 0, noiseMid: 0, noiseTreble: 0,
+            arpEnabled: true, arpRange: 5, arpSpeed: 0.09,
+            freeBpm: 120, pulseLength: 0.33, droneMode: true,
+            reverbSend: 0.30, reverbEnabled: false,
+        },
+        { // Deck 2
+            volume: 0.53, waveform: 'square', freqEnabled: true, freqVolume: 0.25,
+            freqHz: 1280, scaleSync: false, harmonics: [15, 25, 17, 4, 16],
+            noiseEnabled: true, noiseLevel: 0.82, noiseColor: 10,
+            noiseBass: 0, noiseMid: 0, noiseTreble: 0,
+            arpEnabled: true, arpRange: 54, arpSpeed: 1.92,
+            freeBpm: 589, pulseLength: 0.25, droneMode: false,
+            reverbSend: 0.60, reverbEnabled: true,
+        },
+        { // Deck 3
+            volume: 0.17, waveform: 'triangle', freqEnabled: true, freqVolume: 0.58,
+            freqHz: 1047, scaleSync: false, harmonics: [15, 25, 17, 35, 28],
+            noiseEnabled: true, noiseLevel: 0.79, noiseColor: 57.7,
+            noiseBass: 0, noiseMid: 0, noiseTreble: 7,
+            arpEnabled: true, arpRange: 29, arpSpeed: 0.91,
+            freeBpm: 6, pulseLength: 0.65, droneMode: false,
+            reverbSend: 0.74, reverbEnabled: true,
+        },
+        { // Deck 4
+            volume: 0.65, waveform: 'triangle', freqEnabled: true, freqVolume: 0.61,
+            freqHz: 5754, scaleSync: true, harmonics: [0, 0, 0, 0, 0],
+            noiseEnabled: false, noiseLevel: 0.30, noiseColor: 64.9,
+            noiseBass: 0, noiseMid: 0, noiseTreble: 0,
+            arpEnabled: false, arpRange: 18, arpSpeed: 0.08,
+            freeBpm: 80, pulseLength: 0.59, droneMode: false,
+            reverbSend: 0.80, reverbEnabled: true,
+        },
+        { // Deck 5
+            volume: 0.48, waveform: 'square', freqEnabled: true, freqVolume: 0.40,
+            freqHz: 440, scaleSync: true, harmonics: [20, 15, 10, 25, 8],
+            noiseEnabled: true, noiseLevel: 0.23, noiseColor: 100.0,
+            noiseBass: -12, noiseMid: -2, noiseTreble: 12,
+            arpEnabled: true, arpRange: 17, arpSpeed: 0.07,
+            freeBpm: 951, pulseLength: 0.03, droneMode: false,
+            reverbSend: 0.46, reverbEnabled: false,
+        },
+    ];
+
+    function createPlayerState(id) {
+        const def = DECK_DEFAULTS[id] || DECK_DEFAULTS[0];
+        const freq = def.scaleSync ? snapToPentatonic(def.freqHz) : def.freqHz;
+        return {
+            id,
+            playing: false,
+            volume: def.volume,
+            waveform: def.waveform,
+            freqEnabled: def.freqEnabled,
+            freqVolume: def.freqVolume,
+            freqSlider: freqToSlider(freq),
+            freqHz: freq,
+            scaleSync: def.scaleSync,
+            harmonics: def.harmonics.slice(),
+            noiseEnabled: def.noiseEnabled,
+            noiseLevel: def.noiseLevel,
+            noiseColor: def.noiseColor,
+            noiseBass: def.noiseBass,
+            noiseMid: def.noiseMid,
+            noiseTreble: def.noiseTreble,
+            freeBpm: def.freeBpm,
+            pulseLength: def.pulseLength,
+            droneMode: def.droneMode,
+            intervalId: null,
+            nextPulseTime: 0,
+            schedulerTimeoutId: null,
+            // reverb send
+            reverbSend: def.reverbSend,
+            reverbEnabled: def.reverbEnabled,
+            // arpeggiator
+            arpEnabled:     def.arpEnabled,
+            arpRange:       def.arpRange,
+            arpSpeed:       def.arpSpeed,
+            arpPhase:       0,
+            arpCurrentFreq: null,
+            arpRafId:       null,
+            // drone nodes
+            droneMaster: null,
+            droneVolGain: null,
+            droneFreqVolGain: null,
+            droneOsc: null,
+            droneOscGain: null,
+            droneHOscs: [],
+            droneHGains: [],
+            droneNoiseSource: null,
+            droneNoiseGain: null,
+            droneNoiseColor: null,
+            droneNoiseBass: null,
+            droneNoiseMid: null,
+            droneNoiseTreble: null,
+            droneSendGain: null,
+        };
+    }
+
+    // ── Noise buffer (white only, generated once) ─────────────────────────────
+    let _whiteNoiseBuffer = null;
+    function getWhiteNoiseBuffer(ctx) {
+        if (_whiteNoiseBuffer) return _whiteNoiseBuffer;
+        const bufSize = ctx.sampleRate * 4; // 4 seconds - loop point inaudible
+        const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+        _whiteNoiseBuffer = buf;
+        return buf;
+    }
+
+    // noiseColor 1-100: 1 = white (~20 kHz), 100 = brown (~200 Hz), log scale
+    function colorToFrequency(colorValue) {
+        const minF = Math.log(200), maxF = Math.log(20000);
+        const t = (colorValue - 1) / 99;
+        return Math.exp(minF + t * (maxF - minF));
+    }
+
+    function createNoiseEQ(ctx, p) {
+        const color = ctx.createBiquadFilter();
+        color.type = 'lowpass';
+        color.frequency.value = colorToFrequency(p.noiseColor);
+        color.Q.value = 0;
+
+        const bass = ctx.createBiquadFilter();
+        bass.type = 'lowshelf';
+        bass.frequency.value = 200;
+        bass.gain.value = p.noiseBass;
+
+        const mid = ctx.createBiquadFilter();
+        mid.type = 'peaking';
+        mid.frequency.value = 1000;
+        mid.Q.value = 1;
+        mid.gain.value = p.noiseMid;
+
+        const treble = ctx.createBiquadFilter();
+        treble.type = 'highshelf';
+        treble.frequency.value = 3000;
+        treble.gain.value = p.noiseTreble;
+
+        color.connect(bass);
+        bass.connect(mid);
+        mid.connect(treble);
+        return { color, bass, mid, treble, input: color, output: treble };
+    }
+
+    // ── Drone (forever mode) ──────────────────────────────────────────────────
+
+    function startDrone(p) {
+        const ctx = getAudioCtx();
+        const now = ctx.currentTime;
+
+        // master chain: volGain → master → destination
+        const master = ctx.createGain();
+        master.gain.setValueAtTime(0, now);
+        master.gain.linearRampToValueAtTime(1, now + 0.05);
+        master.connect(ctx.destination);
+
+        const volGain = ctx.createGain();
+        volGain.gain.value = allMuted ? 0 : p.volume;
+        volGain.connect(master);
+
+        // reverb send: volGain → sendGain → reverb.input
+        const sendGain = ctx.createGain();
+        sendGain.gain.value = reverbSendGainValue(p);
+        volGain.connect(sendGain);
+        if (reverb.input) sendGain.connect(reverb.input);
+
+        // fundamental: freqVolGain (level) → freqMuteGain (on/off) → volGain
+        const freqVolGain = ctx.createGain();
+        freqVolGain.gain.value = p.freqVolume;
+        freqVolGain.connect(volGain);
+
+        const oscGain = ctx.createGain();
+        oscGain.gain.value = p.freqEnabled ? 1 : 0;
+        oscGain.connect(freqVolGain);
+
+        const osc = ctx.createOscillator();
+        osc.type = p.waveform;
+        osc.frequency.value = p.freqHz;
+        osc.connect(oscGain);
+        osc.start(now);
+
+        // harmonics
+        const hOscs = [], hGains = [];
+        HARMONIC_MULTS.forEach((mult, i) => {
+            const hosc = ctx.createOscillator();
+            const hgain = ctx.createGain();
+            hosc.type = p.waveform;
+            hosc.frequency.value = p.freqHz * mult;
+            hgain.gain.value = p.harmonics[i] / 100;
+            hosc.connect(hgain);
+            hgain.connect(oscGain);
+            hosc.start(now);
+            hOscs.push(hosc);
+            hGains.push(hgain);
+        });
+
+        // noise: source → gain → color filter → EQ → volGain
+        const noiseGain = ctx.createGain();
+        noiseGain.gain.value = p.noiseEnabled ? p.noiseLevel : 0;
+
+        const noiseEQ = createNoiseEQ(ctx, p);
+        noiseGain.connect(noiseEQ.input);
+        noiseEQ.output.connect(volGain);
+
+        const noiseSource = ctx.createBufferSource();
+        noiseSource.buffer = getWhiteNoiseBuffer(ctx);
+        noiseSource.loop = true;
+        noiseSource.connect(noiseGain);
+        noiseSource.start(now);
+
+        p.droneMaster        = master;
+        p.droneVolGain       = volGain;
+        p.droneSendGain      = sendGain;
+        p.droneFreqVolGain   = freqVolGain;
+        p.droneOsc           = osc;
+        p.droneOscGain       = oscGain;
+        p.droneHOscs         = hOscs;
+        p.droneHGains        = hGains;
+        p.droneNoiseSource   = noiseSource;
+        p.droneNoiseGain     = noiseGain;
+        p.droneNoiseColor    = noiseEQ.color;
+        p.droneNoiseBass     = noiseEQ.bass;
+        p.droneNoiseMid      = noiseEQ.mid;
+        p.droneNoiseTreble   = noiseEQ.treble;
+    }
+
+    function stopDrone(p) {
+        if (!p.droneMaster) return;
+        const ctx = getAudioCtx();
+        const now = ctx.currentTime;
+        p.droneMaster.gain.cancelScheduledValues(now);
+        p.droneMaster.gain.setValueAtTime(p.droneMaster.gain.value, now);
+        p.droneMaster.gain.linearRampToValueAtTime(0, now + 0.05);
+        const master = p.droneMaster;
+        const osc = p.droneOsc;
+        const hOscs = p.droneHOscs.slice();
+        const noiseSource = p.droneNoiseSource;
+        const sendGain = p.droneSendGain;
+        setTimeout(() => {
+            try { osc.stop(); } catch(e) {}
+            hOscs.forEach(o => { try { o.stop(); } catch(e) {} });
+            try { noiseSource.stop(); } catch(e) {}
+            try { sendGain.disconnect(); } catch(e) {}
+            master.disconnect();
+        }, 80);
+        p.droneMaster        = null;
+        p.droneVolGain       = null;
+        p.droneSendGain      = null;
+        p.droneFreqVolGain   = null;
+        p.droneOsc           = null;
+        p.droneOscGain       = null;
+        p.droneHOscs         = [];
+        p.droneHGains        = [];
+        p.droneNoiseSource   = null;
+        p.droneNoiseGain     = null;
+        p.droneNoiseColor    = null;
+        p.droneNoiseBass     = null;
+        p.droneNoiseMid      = null;
+        p.droneNoiseTreble   = null;
+    }
+
+    function updateDroneLive(p) {
+        if (!p.droneOsc) return;
+        // master volume
+        p.droneVolGain.gain.value = allMuted ? 0 : p.volume;
+        // reverb send
+        p.droneSendGain.gain.value = reverbSendGainValue(p);
+        // freq channel volume
+        p.droneFreqVolGain.gain.value = p.freqVolume;
+        // fundamental on/off
+        p.droneOscGain.gain.value = p.freqEnabled ? 1 : 0;
+        // freq + waveform
+        const eFreq = effectiveFreq(p);
+        p.droneOsc.frequency.value = eFreq;
+        p.droneOsc.type = p.waveform;
+        // harmonics
+        p.droneHOscs.forEach((hosc, i) => {
+            hosc.frequency.value = eFreq * HARMONIC_MULTS[i];
+            hosc.type = p.waveform;
+        });
+        p.droneHGains.forEach((hgain, i) => {
+            hgain.gain.value = p.harmonics[i] / 100;
+        });
+        // noise level
+        p.droneNoiseGain.gain.value = p.noiseEnabled ? p.noiseLevel : 0;
+        // noise color
+        p.droneNoiseColor.frequency.value = colorToFrequency(p.noiseColor);
+        // noise EQ
+        p.droneNoiseBass.gain.value   = p.noiseBass;
+        p.droneNoiseMid.gain.value    = p.noiseMid;
+        p.droneNoiseTreble.gain.value = p.noiseTreble;
+    }
+
+    function updateNoiseColor(p) {
+        if (!p.droneNoiseColor) return;
+        p.droneNoiseColor.frequency.value = colorToFrequency(p.noiseColor);
+    }
+
+    // ── Arpeggiator engine ────────────────────────────────────────────────────
+
+    function arpTick(p) {
+        if (!p.arpEnabled) return;
+        p.arpPhase = (p.arpPhase + p.arpSpeed / 60) % 1.0;
+        const raw = 1 - Math.abs(p.arpPhase * 2 - 1);
+        const bipolar = raw * 2 - 1;
+
+        let freq = p.freqHz * Math.pow(2, (bipolar * p.arpRange) / 48);
+        freq = Math.max(10, Math.min(10000, freq));
+        if (p.scaleSync) freq = snapToPentatonic(freq);
+
+        p.arpCurrentFreq = freq;
+        if (p.droneOsc) {
+            p.droneOsc.frequency.value = freq;
+            p.droneHOscs.forEach((hosc, i) => {
+                hosc.frequency.value = freq * HARMONIC_MULTS[i];
+            });
+        }
+    }
+
+    function startArp(p) {
+        if (p.arpRafId) return;
+        p.arpPhase = 0;
+        function arpLoop() {
+            arpTick(p);
+            p.arpRafId = requestAnimationFrame(arpLoop);
+        }
+        p.arpRafId = requestAnimationFrame(arpLoop);
+    }
+
+    function stopArp(p) {
+        if (p.arpRafId) { cancelAnimationFrame(p.arpRafId); p.arpRafId = null; }
+        p.arpCurrentFreq = null;
+        if (p.droneOsc) {
+            p.droneOsc.frequency.value = p.freqHz;
+            p.droneHOscs.forEach((hosc, i) => {
+                hosc.frequency.value = p.freqHz * HARMONIC_MULTS[i];
+            });
+        }
+    }
+
+    // ── Pulse engine ─────────────────────────────────────────────────────────
+
+    function triggerPulse(p, startTime) {
+        if (!p.playing) return;
+        if (allMuted) return;
+        if (!audioCtx || audioCtx.state !== 'running') return;
+        const ms = 60000 / p.freeBpm;
+        const noteDur = ms / 1000;
+        const pulseDur = noteDur * p.pulseLength;
+        const fadeIn  = 0.008;
+        const fadeOut = Math.max(pulseDur * 0.5, 0.02);
+        const ctx = getAudioCtx();
+        const now = startTime !== undefined ? startTime : ctx.currentTime;
+
+        // Collect all nodes for cleanup
+        const allNodes = [];
+
+        const master = ctx.createGain();
+        allNodes.push(master);
+        master.connect(ctx.destination);
+        master.gain.setValueAtTime(0, now);
+        master.gain.linearRampToValueAtTime(p.volume, now + fadeIn);
+        master.gain.setValueAtTime(p.volume, now + pulseDur - fadeOut);
+        master.gain.linearRampToValueAtTime(0, now + pulseDur);
+
+        // reverb send for pulse
+        if (reverb.input && p.reverbEnabled && reverb.enabled) {
+            const pulseSend = ctx.createGain();
+            allNodes.push(pulseSend);
+            pulseSend.gain.value = p.reverbSend;
+            master.connect(pulseSend);
+            pulseSend.connect(reverb.input);
+        }
+
+        if (p.freqEnabled) {
+            const freqVolGain = ctx.createGain();
+            allNodes.push(freqVolGain);
+            freqVolGain.gain.value = p.freqVolume;
+            freqVolGain.connect(master);
+            const eFreq = effectiveFreq(p);
+            const osc = ctx.createOscillator();
+            allNodes.push(osc);
+            osc.type = p.waveform;
+            osc.frequency.value = eFreq;
+            osc.connect(freqVolGain);
+            osc.start(now);
+            osc.stop(now + pulseDur + 0.01);
+            HARMONIC_MULTS.forEach((mult, i) => {
+                const level = p.harmonics[i] / 100;
+                if (level < 0.001) return;
+                const hosc = ctx.createOscillator();
+                const hgain = ctx.createGain();
+                allNodes.push(hosc, hgain);
+                hosc.type = p.waveform;
+                hosc.frequency.value = eFreq * mult;
+                hgain.gain.value = level;
+                hosc.connect(hgain);
+                hgain.connect(freqVolGain);
+                hosc.start(now);
+                hosc.stop(now + pulseDur + 0.01);
+            });
+        }
+        if (p.noiseEnabled) {
+            const noiseSource = ctx.createBufferSource();
+            allNodes.push(noiseSource);
+            noiseSource.buffer = getWhiteNoiseBuffer(ctx);
+            noiseSource.loop = true;
+            const noiseGain = ctx.createGain();
+            allNodes.push(noiseGain);
+            noiseGain.gain.value = p.noiseLevel;
+            const noiseEQ = createNoiseEQ(ctx, p);
+            allNodes.push(noiseEQ.color, noiseEQ.bass, noiseEQ.mid, noiseEQ.treble);
+            noiseSource.connect(noiseGain);
+            noiseGain.connect(noiseEQ.input);
+            noiseEQ.output.connect(master);
+            noiseSource.start(now);
+            noiseSource.stop(now + pulseDur + 0.01);
+        }
+        const cleanupDelay = (now - ctx.currentTime + pulseDur + 0.1) * 1000;
+        setTimeout(() => {
+            allNodes.forEach(n => { try { n.disconnect(); } catch(e) {} });
+        }, Math.max(0, cleanupDelay));
+    }
+
+    // ── Lookahead pulse scheduler ───────────────────────────────────────────
+
+    const SCHEDULE_AHEAD = 0.1;   // schedule pulses 100ms into the future
+    const SCHEDULER_TICK = 25;    // check every 25ms
+
+    function scheduleNextPulses(p) {
+        if (!p.playing || p.droneMode) return;
+        const ctx = getAudioCtx();
+        const interval = 60 / p.freeBpm;          // seconds per pulse
+
+        while (p.nextPulseTime < ctx.currentTime + SCHEDULE_AHEAD) {
+            triggerPulse(p, p.nextPulseTime);
+            p.nextPulseTime += interval;
+        }
+
+        p.schedulerTimeoutId = setTimeout(() => scheduleNextPulses(p), SCHEDULER_TICK);
+    }
+
+    // ── Player start / stop ───────────────────────────────────────────────────
+
+    function startPlayer(p) {
+        stopDrone(p);
+        if (p.intervalId) { clearInterval(p.intervalId); p.intervalId = null; }
+        if (p.schedulerTimeoutId) { clearTimeout(p.schedulerTimeoutId); p.schedulerTimeoutId = null; }
+        p.playing = true;
+        // No audio before the first Start: the deck is marked as playing and starts with it
+        if (!audioCtx) return;
+        if (p.droneMode) {
+            startDrone(p);
+        } else {
+            const ctx = getAudioCtx();
+            p.nextPulseTime = ctx.currentTime;
+            scheduleNextPulses(p);
+        }
+        if (p.arpEnabled) startArp(p);
+    }
+
+    function restartIfPlaying(p) {
+        if (p.playing) startPlayer(p);
+    }
+
+    function stopPlayer(p) {
+        if (p.intervalId) { clearInterval(p.intervalId); p.intervalId = null; }
+        if (p.schedulerTimeoutId) { clearTimeout(p.schedulerTimeoutId); p.schedulerTimeoutId = null; }
+        stopDrone(p);
+        stopArp(p);
+        p.playing = false;
+    }
+
+    function updateFreqLive(p) {
+        if (p.droneMode && p.droneOsc) updateDroneLive(p);
+    }
+
+    // ── UI helpers ────────────────────────────────────────────────────────────
+
+    function makeDivider() {
+        const d = document.createElement('div');
+        d.className = 'divider';
+        return d;
+    }
+
+    function makeRow(labelText, slider, valueEl) {
+        const row = document.createElement('div');
+        row.className = 'row';
+        const lbl = document.createElement('div');
+        lbl.className = 'row-label';
+        lbl.textContent = labelText;
+        row.appendChild(lbl);
+        row.appendChild(slider);
+        row.appendChild(valueEl);
+        return row;
+    }
+
+    function makeSlider(min, max, step, value) {
+        const sl = document.createElement('input');
+        sl.type = 'range';
+        sl.className = 'row-slider';
+        sl.min = min; sl.max = max; sl.step = step; sl.value = value;
+        sl.autocomplete = 'off';
+        return sl;
+    }
+
+    function makeValueLabel(text) {
+        const v = document.createElement('div');
+        v.className = 'row-value';
+        v.textContent = text;
+        return v;
+    }
+
+    function makeSectionLabel(text) {
+        const l = document.createElement('div');
+        l.className = 'section-label';
+        l.textContent = text;
+        return l;
+    }
+
+    function makeBtn(text, active) {
+        const b = document.createElement('button');
+        b.className = 'btn' + (active ? ' active' : '');
+        b.textContent = text;
+        return b;
+    }
+
+    // ── Build player card ─────────────────────────────────────────────────────
+
+    function buildPlayerCard(p) {
+        const card = document.createElement('div');
+        card.className = 'player';
+        card.id = `player-${p.id}`;
+
+        // ── Header: Volume + On/Off ──
+        {
+            const sec = document.createElement('div');
+            sec.className = 'player-section';
+            const headerRow = document.createElement('div');
+            headerRow.className = 'row';
+            const volLabel = makeSectionLabel('Volume');
+            volLabel.style.marginBottom = '0';
+            volLabel.style.flexShrink = '0';
+            const masterVolSlider = makeSlider(0, 100, 1, Math.round(p.volume * 100));
+            masterVolSlider.dataset.param = 'masterVol';
+            const masterVolVal = makeValueLabel(Math.round(p.volume * 100) + '%');
+            masterVolVal.dataset.param = 'masterVolVal';
+            const masterOnBtn = makeBtn(p.playing ? 'On' : 'Off', p.playing);
+            masterOnBtn.dataset.param = 'masterOn';
+            masterOnBtn.style.flex = '0 0 auto';
+            masterOnBtn.style.padding = '3px 10px';
+
+            masterVolSlider.addEventListener('input', () => {
+                p.volume = parseInt(masterVolSlider.value) / 100;
+                masterVolVal.textContent = masterVolSlider.value + '%';
+                updateDroneLive(p);
+            });
+            masterOnBtn.addEventListener('click', () => {
+                if (p.playing) {
+                    stopPlayer(p);
+                    masterOnBtn.textContent = 'Off';
+                    masterOnBtn.classList.remove('active');
+                } else {
+                    startPlayer(p);
+                    masterOnBtn.textContent = 'On';
+                    masterOnBtn.classList.add('active');
+                }
+                if (typeof syncSwitcherPlayState === 'function') syncSwitcherPlayState();
+                if (typeof syncFooterPlayState === 'function') syncFooterPlayState();
+            });
+            headerRow.appendChild(volLabel);
+            headerRow.appendChild(masterVolSlider);
+            headerRow.appendChild(masterVolVal);
+            headerRow.appendChild(masterOnBtn);
+            sec.appendChild(headerRow);
+            card.appendChild(sec);
+        }
+
+        // ── Frequency + Waveform ──
+        {
+            const sec = document.createElement('div');
+            sec.className = 'player-section';
+
+            const freqHeader = document.createElement('div');
+            freqHeader.className = 'row';
+            freqHeader.style.marginBottom = '6px';
+            const freqSectionLabel = makeSectionLabel('Waveform');
+            freqSectionLabel.style.marginBottom = '0';
+            freqSectionLabel.style.flexShrink = '0';
+
+            const waveGroup = document.createElement('div');
+            waveGroup.className = 'btn-group';
+            waveGroup.dataset.param = 'waveGroup';
+            waveGroup.style.cssText = 'flex:1;margin:0 6px;';
+            ['sine','triangle','square'].forEach(w => {
+                const b = makeBtn(w === 'sine' ? 'Sine' : w === 'triangle' ? 'Tri' : 'Sq', p.waveform === w);
+                b.dataset.param = 'wave-' + w;
+                b.style.flex = '0 0 auto';
+                b.style.padding = '3px 10px';
+
+                b.addEventListener('click', () => {
+                    p.waveform = w;
+                    waveGroup.querySelectorAll('.btn').forEach(x => x.classList.remove('active'));
+                    b.classList.add('active');
+                    updateFreqLive(p);
+                });
+                waveGroup.appendChild(b);
+            });
+
+            const freqVolSlider = makeSlider(0, 100, 1, Math.round(p.freqVolume * 100));
+            freqVolSlider.dataset.param = 'freqVol';
+            const freqVolVal = makeValueLabel(Math.round(p.freqVolume * 100) + '%');
+            freqVolVal.dataset.param = 'freqVolVal';
+            const freqToggleBtn = makeBtn(p.freqEnabled ? 'On' : 'Off', p.freqEnabled);
+            freqToggleBtn.dataset.param = 'freqToggle';
+            freqToggleBtn.style.flex = '0 0 auto';
+            freqToggleBtn.style.padding = '3px 10px';
+
+            freqVolSlider.addEventListener('input', () => {
+                p.freqVolume = parseInt(freqVolSlider.value) / 100;
+                freqVolVal.textContent = freqVolSlider.value + '%';
+                updateFreqLive(p);
+            });
+            freqHeader.appendChild(freqSectionLabel);
+            freqHeader.appendChild(waveGroup);
+            freqHeader.appendChild(freqToggleBtn);
+
+            const freqVolRow = makeRow('Vol', freqVolSlider, freqVolVal);
+            freqVolRow.style.marginBottom = '6px';
+
+            const freqSlider = makeSlider(0, 1000, 1, p.freqSlider);
+            freqSlider.dataset.param = 'freq';
+            const freqVal = makeValueLabel(Math.round(p.freqHz) + ' Hz');
+            freqVal.dataset.param = 'freqVal';
+            const scaleSyncBtn = makeBtn('Scale', p.scaleSync);
+            scaleSyncBtn.dataset.param = 'scaleSync';
+            scaleSyncBtn.style.flex = '0 0 auto';
+            scaleSyncBtn.style.padding = '3px 10px';
+
+            const freqRow = makeRow('Hz', freqSlider, freqVal);
+            freqRow.dataset.param = 'freqRow';
+            freqRow.appendChild(scaleSyncBtn);
+
+            freqToggleBtn.addEventListener('click', () => {
+                p.freqEnabled = !p.freqEnabled;
+                freqToggleBtn.textContent = p.freqEnabled ? 'On' : 'Off';
+                freqToggleBtn.classList.toggle('active', p.freqEnabled);
+                freqRow.classList.toggle('disabled', !p.freqEnabled);
+                updateFreqLive(p);
+            });
+
+            freqSlider.addEventListener('input', () => {
+                let freq = sliderToFreq(parseInt(freqSlider.value));
+                if (p.scaleSync) freq = snapToPentatonic(freq);
+                p.freqHz = freq;
+                p.freqSlider = parseInt(freqSlider.value);
+                freqVal.textContent = Math.round(freq) + ' Hz';
+                updateFreqLive(p);
+            });
+
+            scaleSyncBtn.addEventListener('click', () => {
+                p.scaleSync = !p.scaleSync;
+                scaleSyncBtn.classList.toggle('active', p.scaleSync);
+                if (p.scaleSync) {
+                    p.freqHz = snapToPentatonic(p.freqHz);
+                    freqSlider.value = freqToSlider(p.freqHz);
+                    freqVal.textContent = Math.round(p.freqHz) + ' Hz';
+                    updateFreqLive(p);
+                }
+                updateArpRangeForScale();
+            });
+
+            const harmonicsGrid = document.createElement('div');
+            harmonicsGrid.className = 'harmonics-grid';
+            harmonicsGrid.style.marginTop = '6px';
+            HARMONIC_LABELS.forEach((lbl, i) => {
+                const col = document.createElement('div');
+                col.className = 'harmonic-col';
+                const colLabel = document.createElement('div');
+                colLabel.className = 'harmonic-col-label';
+                colLabel.textContent = lbl;
+                const sl = makeSlider(0, 100, 1, p.harmonics[i]);
+                sl.dataset.param = 'harmonic-' + i;
+                const hval = document.createElement('div');
+                hval.className = 'hval';
+                hval.dataset.param = 'harmonicVal-' + i;
+                hval.textContent = p.harmonics[i];
+                sl.addEventListener('input', () => {
+                    p.harmonics[i] = parseInt(sl.value);
+                    hval.textContent = sl.value;
+                    updateFreqLive(p);
+                });
+                col.appendChild(colLabel);
+                col.appendChild(sl);
+                col.appendChild(hval);
+                harmonicsGrid.appendChild(col);
+            });
+
+            // ── Arp UI ──
+            function sliderToArpSpeed(val) {
+                return 0.05 * Math.pow(80, val / 1000);
+            }
+            function arpSpeedToSlider(spd) {
+                return Math.round(Math.log(spd / 0.05) / Math.log(80) * 1000);
+            }
+            function arpRangeLabel() {
+                const v = Math.round(p.arpRange);
+                const whole = Math.floor(v / 8);
+                const rem = v % 8;
+                if (rem === 0) return whole + ' T';
+                if (whole === 0) return rem + '/8 T';
+                return whole + ' ' + rem + '/8 T';
+            }
+            function updateArpRangeForScale() {
+                arpRangeSlider.max = 96;
+                arpRangeSlider.step = 1;
+                arpRangeSlider.value = p.arpRange;
+                arpRangeVal.textContent = arpRangeLabel();
+            }
+
+            const harmonicsLabel = document.createElement('div');
+            harmonicsLabel.className = 'row-label';
+            harmonicsLabel.textContent = 'Harmonics';
+            harmonicsLabel.style.marginTop = '6px';
+
+            sec.appendChild(freqHeader);
+            sec.appendChild(freqVolRow);
+            sec.appendChild(freqRow);
+            sec.appendChild(harmonicsLabel);
+            sec.appendChild(harmonicsGrid);
+            card.appendChild(sec);
+
+        // ── Noise ──
+        {
+            const sec = document.createElement('div');
+            sec.className = 'player-section noise-section';
+
+            const noiseHeader = document.createElement('div');
+            noiseHeader.className = 'row';
+            noiseHeader.style.marginBottom = '6px';
+            const noiseSectionLabel = makeSectionLabel('Noise');
+            noiseSectionLabel.style.marginBottom = '0';
+            noiseSectionLabel.style.flexShrink = '0';
+            const noiseVolSlider = makeSlider(0, 100, 1, Math.round(p.noiseLevel * 100));
+            noiseVolSlider.dataset.param = 'noiseVol';
+            const noiseVolVal = makeValueLabel(Math.round(p.noiseLevel * 100) + '%');
+            noiseVolVal.dataset.param = 'noiseVolVal';
+            const noiseToggleBtn = makeBtn(p.noiseEnabled ? 'On' : 'Off', p.noiseEnabled);
+            noiseToggleBtn.dataset.param = 'noiseToggle';
+            noiseToggleBtn.style.flex = '0 0 auto';
+            noiseToggleBtn.style.padding = '3px 10px';
+
+            noiseHeader.appendChild(noiseSectionLabel);
+            noiseHeader.appendChild(noiseVolSlider);
+            noiseHeader.appendChild(noiseVolVal);
+            noiseHeader.appendChild(noiseToggleBtn);
+
+            const noiseGrid = document.createElement('div');
+            noiseGrid.className = 'harmonics-grid';
+            noiseGrid.dataset.param = 'noiseGrid';
+            noiseGrid.style.gridTemplateColumns = 'repeat(4, 1fr)';
+
+            const noiseColorSliderEl = makeSlider(1, 100, 0.1, p.noiseColor);
+            noiseColorSliderEl.dataset.param = 'noiseColor';
+            const noiseColorValEl = makeValueLabel(p.noiseColor.toFixed(1));
+            noiseColorValEl.dataset.param = 'noiseColorVal';
+            const noiseBassSliderEl = makeSlider(-12, 12, 1, p.noiseBass);
+            noiseBassSliderEl.dataset.param = 'noiseBass';
+            const noiseBassValEl = makeValueLabel(p.noiseBass + ' dB');
+            noiseBassValEl.dataset.param = 'noiseBassVal';
+            const noiseMidSliderEl = makeSlider(-12, 12, 1, p.noiseMid);
+            noiseMidSliderEl.dataset.param = 'noiseMid';
+            const noiseMidValEl = makeValueLabel(p.noiseMid + ' dB');
+            noiseMidValEl.dataset.param = 'noiseMidVal';
+            const noiseTrebleSliderEl = makeSlider(-12, 12, 1, p.noiseTreble);
+            noiseTrebleSliderEl.dataset.param = 'noiseTreble';
+            const noiseTrebleValEl = makeValueLabel(p.noiseTreble + ' dB');
+            noiseTrebleValEl.dataset.param = 'noiseTrebleVal';
+
+            const noiseParams = [
+                { label: 'Color',  slider: noiseColorSliderEl,  val: noiseColorValEl },
+                { label: 'Bass',   slider: noiseBassSliderEl,   val: noiseBassValEl },
+                { label: 'Mid',    slider: noiseMidSliderEl,    val: noiseMidValEl },
+                { label: 'Treble', slider: noiseTrebleSliderEl, val: noiseTrebleValEl },
+            ];
+
+            noiseParams.forEach(np => {
+                const col = document.createElement('div');
+                col.className = 'harmonic-col';
+                const lbl = document.createElement('div');
+                lbl.className = 'harmonic-col-label';
+                lbl.textContent = np.label;
+                col.appendChild(lbl);
+                col.appendChild(np.slider);
+                col.appendChild(np.val);
+                noiseGrid.appendChild(col);
+            });
+
+            const [colorSlider, bassSlider, midSlider, trebleSlider] = noiseParams.map(np => np.slider);
+            const [colorVal,    bassVal,    midVal,    trebleVal]    = noiseParams.map(np => np.val);
+
+            const applyDisabled = () => noiseGrid.classList.toggle('disabled', !p.noiseEnabled);
+            applyDisabled();
+
+            noiseToggleBtn.addEventListener('click', () => {
+                p.noiseEnabled = !p.noiseEnabled;
+                noiseToggleBtn.textContent = p.noiseEnabled ? 'On' : 'Off';
+                noiseToggleBtn.classList.toggle('active', p.noiseEnabled);
+                applyDisabled();
+                updateDroneLive(p);
+            });
+
+            noiseVolSlider.addEventListener('input', () => {
+                p.noiseLevel = parseInt(noiseVolSlider.value) / 100;
+                noiseVolVal.textContent = noiseVolSlider.value + '%';
+                updateDroneLive(p);
+            });
+
+            colorSlider.addEventListener('input', () => {
+                p.noiseColor = parseFloat(colorSlider.value);
+                colorVal.textContent = p.noiseColor.toFixed(1);
+                updateNoiseColor(p);
+            });
+
+            bassSlider.addEventListener('input', () => {
+                p.noiseBass = parseInt(bassSlider.value);
+                bassVal.textContent = p.noiseBass + ' dB';
+                updateDroneLive(p);
+            });
+
+            midSlider.addEventListener('input', () => {
+                p.noiseMid = parseInt(midSlider.value);
+                midVal.textContent = p.noiseMid + ' dB';
+                updateDroneLive(p);
+            });
+
+            trebleSlider.addEventListener('input', () => {
+                p.noiseTreble = parseInt(trebleSlider.value);
+                trebleVal.textContent = p.noiseTreble + ' dB';
+                updateDroneLive(p);
+            });
+
+            sec.appendChild(noiseHeader);
+            sec.appendChild(noiseGrid);
+            card.appendChild(sec);
+        }
+
+            // ── Arpeggiator (own section) ──
+            const arpSec = document.createElement('div');
+            arpSec.className = 'player-section';
+
+            const arpHeaderRow = document.createElement('div');
+            arpHeaderRow.className = 'row';
+            arpHeaderRow.style.marginBottom = '0';
+            const arpLabel = makeSectionLabel('Arpeggiator');
+            arpLabel.style.cssText = 'margin-bottom:0;flex-shrink:0;flex:1;';
+            const arpToggleBtn = makeBtn(p.arpEnabled ? 'On' : 'Off', p.arpEnabled);
+            arpToggleBtn.dataset.param = 'arpToggle';
+            arpToggleBtn.style.flex = '0 0 auto';
+            arpToggleBtn.style.padding = '3px 10px';
+
+            arpHeaderRow.appendChild(arpLabel);
+            arpHeaderRow.appendChild(arpToggleBtn);
+
+            const arpControls = document.createElement('div');
+            arpControls.style.cssText = 'display:flex;flex-direction:column;gap:6px;margin-top:6px;';
+
+            const arpRangeSlider = makeSlider(1, 96, 1, p.arpRange);
+            arpRangeSlider.dataset.param = 'arpRange';
+            const arpRangeVal = makeValueLabel(arpRangeLabel());
+            arpRangeVal.dataset.param = 'arpRangeVal';
+            const arpRangeRow = makeRow('Range', arpRangeSlider, arpRangeVal);
+
+            const arpSpeedSlider = makeSlider(1, 1000, 1, arpSpeedToSlider(p.arpSpeed));
+            arpSpeedSlider.dataset.param = 'arpSpeed';
+            const arpSpeedVal = makeValueLabel(p.arpSpeed.toFixed(2) + ' Hz');
+            arpSpeedVal.dataset.param = 'arpSpeedVal';
+            const arpSpeedRow = makeRow('Speed', arpSpeedSlider, arpSpeedVal);
+
+            arpControls.appendChild(arpRangeRow);
+            arpControls.appendChild(arpSpeedRow);
+
+            arpRangeSlider.addEventListener('input', () => {
+                p.arpRange = parseFloat(arpRangeSlider.value);
+                arpRangeVal.textContent = arpRangeLabel();
+            });
+
+            arpSpeedSlider.addEventListener('input', () => {
+                p.arpSpeed = sliderToArpSpeed(parseInt(arpSpeedSlider.value));
+                arpSpeedVal.textContent = p.arpSpeed.toFixed(2) + ' Hz';
+            });
+
+            arpToggleBtn.addEventListener('click', () => {
+                p.arpEnabled = !p.arpEnabled;
+                arpToggleBtn.textContent = p.arpEnabled ? 'On' : 'Off';
+                arpToggleBtn.classList.toggle('active', p.arpEnabled);
+                if (p.arpEnabled) {
+                    startArp(p);
+                } else {
+                    stopArp(p);
+                }
+            });
+
+            arpSec.appendChild(arpHeaderRow);
+            arpSec.appendChild(arpControls);
+            card.appendChild(arpSec);
+        }
+
+        // ── BPM + Note Length + Drone ──
+        {
+            const sec = document.createElement('div');
+            sec.className = 'player-section';
+            sec.style.cssText += 'display:flex;flex-direction:column;gap:6px;';
+
+            function freeBpmLabel(bpm) {
+                return Math.round(bpm) + ' BPM';
+            }
+            function sliderToFreeBpm(val) {
+                return (val / 1000) * (val / 1000) * 1000;
+            }
+            function freeBpmToSlider(bpm) {
+                return Math.round(Math.sqrt(bpm / 1000) * 1000);
+            }
+
+            // Note Speed header row: label + slider + value + Drone btn
+            const speedHeader = document.createElement('div');
+            speedHeader.className = 'row';
+            const speedLabel = makeSectionLabel('Note Speed');
+            speedLabel.style.marginBottom = '0';
+            speedLabel.style.flexShrink = '0';
+            const freeBpmSlider = makeSlider(1, 1000, 1, freeBpmToSlider(p.freeBpm));
+            freeBpmSlider.dataset.param = 'freeBpm';
+            const freeBpmVal = makeValueLabel(freeBpmLabel(p.freeBpm));
+            freeBpmVal.dataset.param = 'freeBpmVal';
+            const droneBtn = makeBtn('Drone', p.droneMode);
+            droneBtn.dataset.param = 'drone';
+            droneBtn.style.flex = '0 0 auto';
+            droneBtn.style.padding = '3px 10px';
+            speedHeader.appendChild(speedLabel);
+            speedHeader.appendChild(freeBpmSlider);
+            speedHeader.appendChild(freeBpmVal);
+            speedHeader.appendChild(droneBtn);
+            freeBpmSlider.addEventListener('input', () => {
+                p.freeBpm = sliderToFreeBpm(parseInt(freeBpmSlider.value));
+                freeBpmVal.textContent = freeBpmLabel(p.freeBpm);
+                restartIfPlaying(p);
+            });
+            droneBtn.addEventListener('click', () => {
+                p.droneMode = !p.droneMode;
+                droneBtn.classList.toggle('active', p.droneMode);
+                if (p.playing) startPlayer(p);
+            });
+
+            // Note Length row
+            const lengthSlider = makeSlider(1, 100, 1, Math.round(p.pulseLength * 100));
+            lengthSlider.dataset.param = 'pulseLength';
+            const lengthVal = makeValueLabel(Math.round(p.pulseLength * 100) + '%');
+            lengthVal.dataset.param = 'pulseLengthVal';
+            const lengthRow = makeRow('Note Length', lengthSlider, lengthVal);
+            lengthSlider.addEventListener('input', () => {
+                p.pulseLength = parseInt(lengthSlider.value) / 100;
+                lengthVal.textContent = lengthSlider.value + '%';
+                restartIfPlaying(p);
+            });
+
+            sec.appendChild(speedHeader);
+            sec.appendChild(lengthRow);
+            card.appendChild(sec);
+        }
+
+        // ── Reverb send ──
+        {
+            const sec = document.createElement('div');
+            sec.className = 'player-section reverb-send-section';
+
+            const reverbHeader = document.createElement('div');
+            reverbHeader.className = 'row';
+            reverbHeader.style.marginBottom = '0';
+            const reverbSectionLabel = makeSectionLabel('Reverb');
+            reverbSectionLabel.style.marginBottom = '0';
+            reverbSectionLabel.style.flexShrink = '0';
+            reverbHeader.appendChild(reverbSectionLabel);
+            sec.appendChild(reverbHeader);
+
+            const sendSlider = makeSlider(0, 100, 1, Math.round(p.reverbSend * 100));
+            sendSlider.dataset.param = 'reverbSend';
+            const sendVal = makeValueLabel(Math.round(p.reverbSend * 100) + '%');
+            sendVal.dataset.param = 'reverbSendVal';
+            const reverbOnBtn = makeBtn(p.reverbEnabled ? 'On' : 'Off', p.reverbEnabled);
+            reverbOnBtn.dataset.param = 'reverbOn';
+            reverbOnBtn.style.flex = '0 0 auto';
+            reverbOnBtn.style.padding = '3px 10px';
+
+
+            const sendRow = makeRow('Send', sendSlider, sendVal);
+            sendRow.appendChild(reverbOnBtn);
+            sec.appendChild(sendRow);
+
+            sendSlider.addEventListener('input', () => {
+                p.reverbSend = parseInt(sendSlider.value) / 100;
+                sendVal.textContent = sendSlider.value + '%';
+                if (p.droneSendGain) p.droneSendGain.gain.value = reverbSendGainValue(p);
+            });
+
+            reverbOnBtn.addEventListener('click', () => {
+                p.reverbEnabled = !p.reverbEnabled;
+                reverbOnBtn.textContent = p.reverbEnabled ? 'On' : 'Off';
+                reverbOnBtn.classList.toggle('active', p.reverbEnabled);
+                if (p.droneSendGain) p.droneSendGain.gain.value = reverbSendGainValue(p);
+            });
+
+            card.appendChild(sec);
+        }
+
+        return card;
+    }
+
+    // ── Reverb card (global panel) ────────────────────────────────────────────
+
+    function buildReverbCard() {
+        const card = document.createElement('div');
+        card.className = 'player';
+
+        const sec = document.createElement('div');
+        sec.className = 'player-section reverb-master-section';
+
+        const headerRow = document.createElement('div');
+        headerRow.className = 'row';
+        const title = makeSectionLabel('Master Reverb');
+        title.style.cssText = 'margin-bottom:0;flex:1;';
+        const onOffBtn = makeBtn(reverb.enabled ? 'On' : 'Off', reverb.enabled);
+        onOffBtn.style.flex = '0 0 auto';
+        onOffBtn.style.padding = '3px 10px';
+
+        headerRow.appendChild(title);
+        headerRow.appendChild(onOffBtn);
+        sec.appendChild(headerRow);
+
+        const controls = document.createElement('div');
+        controls.style.cssText = 'display:flex;flex-direction:column;gap:6px;margin-top:6px;';
+
+        const sizeSlider = makeSlider(0.5, 10, 0.1, reverb.size);
+        const sizeVal = makeValueLabel(reverb.size.toFixed(1) + ' s');
+        controls.appendChild(makeRow('Size', sizeSlider, sizeVal));
+
+        const decaySlider = makeSlider(1, 12, 0.1, reverb.decay);
+        const decayVal = makeValueLabel(reverb.decay.toFixed(1));
+        controls.appendChild(makeRow('Decay', decaySlider, decayVal));
+
+        sec.appendChild(controls);
+        card.appendChild(sec);
+
+        // ── Events ──
+
+        onOffBtn.addEventListener('click', () => {
+            reverb.enabled = !reverb.enabled;
+            onOffBtn.textContent = reverb.enabled ? 'On' : 'Off';
+            onOffBtn.classList.toggle('active', reverb.enabled);
+            if (reverb.wetGain) reverb.wetGain.gain.value = reverb.enabled ? reverb.mix : 0;
+            // update all drone send gains
+            players.forEach(p => {
+                if (p.droneSendGain) p.droneSendGain.gain.value = reverbSendGainValue(p);
+            });
+        });
+
+        function rebuildImpulse() {
+            if (!reverb.convolver || !audioCtx) return;
+            reverb.convolver.buffer = makeImpulseBuffer(audioCtx, reverb.size, reverb.decay);
+        }
+        const debouncedRebuildImpulse = debounce(rebuildImpulse, 180);
+
+        sizeSlider.addEventListener('input', () => {
+            reverb.size = parseFloat(sizeSlider.value);
+            sizeVal.textContent = reverb.size.toFixed(1) + ' s';
+            debouncedRebuildImpulse();
+        });
+
+        decaySlider.addEventListener('input', () => {
+            reverb.decay = parseFloat(decaySlider.value);
+            decayVal.textContent = reverb.decay.toFixed(1);
+            debouncedRebuildImpulse();
+        });
+
+        return card;
+    }
+
+    // ── localStorage save slots ───────────────────────────────────────────────
+
+    const SAVE_KEYS = ['volume','waveform','freqEnabled','freqVolume','freqSlider','freqHz',
+        'scaleSync','harmonics','noiseEnabled','noiseLevel','noiseColor','noiseBass','noiseMid',
+        'noiseTreble','freeBpm','pulseLength','droneMode','arpEnabled','arpRange','arpSpeed',
+        'reverbSend','reverbEnabled'];
+
+    const allSlotBtnSets = [];
+    const activeSlotIndices = [];   // activeSlotIndices[deckIdx] = active slot index (or null)
+    let activeSetIdx = null;
+    let setSlotBtns  = [];
+    const reverbCardElRef = [null];
+
+    function saveSlot(slotIdx, p) {
+        const data = {};
+        SAVE_KEYS.forEach(k => data[k] = p[k]);
+        localStorage.setItem(`globalnoise_slot_${slotIdx}`, JSON.stringify(data));
+    }
+
+    function loadSlot(slotIdx, p) {
+        const raw = localStorage.getItem(`globalnoise_slot_${slotIdx}`);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        SAVE_KEYS.forEach(k => { if (data[k] !== undefined) p[k] = data[k]; });
+        return true;
+    }
+
+    function slotHasData(slotIdx) {
+        return localStorage.getItem(`globalnoise_slot_${slotIdx}`) !== null;
+    }
+
+    function saveSet(setIdx) {
+        const data = {
+            slots: activeSlotIndices.slice(0, allSlotBtnSets.length),
+            reverb: { enabled: reverb.enabled, size: reverb.size, decay: reverb.decay }
+        };
+        localStorage.setItem(`globalnoise_set_${setIdx}`, JSON.stringify(data));
+    }
+
+    function loadSet(setIdx) {
+        const raw = localStorage.getItem(`globalnoise_set_${setIdx}`);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        const slots = Array.isArray(parsed) ? parsed : parsed.slots;
+        slots.forEach((slotIdx, i) => {
+            if (slotIdx !== null && allSlotBtnSets[i]) {
+                loadSlot(slotIdx, players[i]);
+                activeSlotIndices[i] = slotIdx;
+            }
+        });
+        if (!Array.isArray(parsed) && parsed.reverb) {
+            reverb.enabled = parsed.reverb.enabled;
+            reverb.size    = parsed.reverb.size;
+            reverb.decay   = parsed.reverb.decay;
+        }
+        return true;
+    }
+
+    function applyReverbState() {
+        if (reverb.wetGain) reverb.wetGain.gain.value = reverb.enabled ? reverb.mix : 0;
+        if (reverb.convolver && audioCtx) reverb.convolver.buffer = makeImpulseBuffer(audioCtx, reverb.size, reverb.decay);
+        players.forEach(p => { if (p.droneSendGain) p.droneSendGain.gain.value = reverbSendGainValue(p); });
+    }
+
+    function setHasData(setIdx) {
+        return localStorage.getItem(`globalnoise_set_${setIdx}`) !== null;
+    }
+
+    function syncSetStyles() {
+        setSlotBtns.forEach((b, i) => {
+            b.classList.remove('active', 'slot-used');
+            if (i === activeSetIdx)   b.classList.add('active');
+            else if (setHasData(i))   b.classList.add('slot-used');
+        });
+    }
+
+    function syncAllSlotStyles() {
+        allSlotBtnSets.forEach(({ slotBtns }, d) => {
+            slotBtns.forEach((b, i) => {
+                b.classList.remove('active', 'slot-used');
+                if (i === activeSlotIndices[d]) {
+                    b.classList.add('active');
+                } else if (slotHasData(i)) {
+                    b.classList.add('slot-used');
+                }
+            });
+        });
+    }
+
+    function updatePlayerCardDOM(p, cardEl) {
+        const q = param => cardEl.querySelector(`[data-param="${param}"]`);
+
+        // helper: sync a slider value + its label
+        function setSlider(param, val) { const el = q(param); if (el) el.value = val; }
+        function setLabel(param, txt) { const el = q(param); if (el) el.textContent = txt; }
+        function setToggle(param, on) {
+            const el = q(param);
+            if (!el) return;
+            el.textContent = on ? 'On' : 'Off';
+            el.classList.toggle('active', on);
+        }
+
+        // Volume
+        setSlider('masterVol', Math.round(p.volume * 100));
+        setLabel('masterVolVal', Math.round(p.volume * 100) + '%');
+        setToggle('masterOn', p.playing);
+
+        // Waveform buttons
+        ['sine','triangle','square'].forEach(w => {
+            const b = q('wave-' + w);
+            if (b) b.classList.toggle('active', p.waveform === w);
+        });
+
+        // Freq
+        setToggle('freqToggle', p.freqEnabled);
+        setSlider('freqVol', Math.round(p.freqVolume * 100));
+        setLabel('freqVolVal', Math.round(p.freqVolume * 100) + '%');
+        setSlider('freq', p.freqSlider);
+        setLabel('freqVal', Math.round(p.freqHz) + ' Hz');
+        const freqRowEl = q('freqRow');
+        if (freqRowEl) freqRowEl.classList.toggle('disabled', !p.freqEnabled);
+
+        // Scale sync
+        const scaleSyncEl = q('scaleSync');
+        if (scaleSyncEl) scaleSyncEl.classList.toggle('active', p.scaleSync);
+
+        // Harmonics
+        for (let i = 0; i < 5; i++) {
+            setSlider('harmonic-' + i, p.harmonics[i]);
+            setLabel('harmonicVal-' + i, String(p.harmonics[i]));
+        }
+
+        // Noise
+        setToggle('noiseToggle', p.noiseEnabled);
+        setSlider('noiseVol', Math.round(p.noiseLevel * 100));
+        setLabel('noiseVolVal', Math.round(p.noiseLevel * 100) + '%');
+        setSlider('noiseColor', p.noiseColor);
+        setLabel('noiseColorVal', p.noiseColor.toFixed(1));
+        setSlider('noiseBass', p.noiseBass);
+        setLabel('noiseBassVal', p.noiseBass + ' dB');
+        setSlider('noiseMid', p.noiseMid);
+        setLabel('noiseMidVal', p.noiseMid + ' dB');
+        setSlider('noiseTreble', p.noiseTreble);
+        setLabel('noiseTrebleVal', p.noiseTreble + ' dB');
+        const noiseGridEl = q('noiseGrid');
+        if (noiseGridEl) noiseGridEl.classList.toggle('disabled', !p.noiseEnabled);
+
+        // Arp
+        setToggle('arpToggle', p.arpEnabled);
+        setSlider('arpRange', p.arpRange);
+        // arpRangeLabel logic inline
+        {
+            const v = Math.round(p.arpRange);
+            const whole = Math.floor(v / 8);
+            const rem = v % 8;
+            let label;
+            if (rem === 0) label = whole + ' T';
+            else if (whole === 0) label = rem + '/8 T';
+            else label = whole + ' ' + rem + '/8 T';
+            setLabel('arpRangeVal', label);
+            const arpRangeEl = q('arpRange');
+            if (arpRangeEl) {
+                arpRangeEl.max = 96;
+                arpRangeEl.value = p.arpRange;
+            }
+        }
+        const arpSpeedSliderVal = Math.round(Math.log(p.arpSpeed / 0.05) / Math.log(80) * 1000);
+        setSlider('arpSpeed', arpSpeedSliderVal);
+        setLabel('arpSpeedVal', p.arpSpeed.toFixed(2) + ' Hz');
+
+        // BPM / Drone
+        const bpmSliderVal = Math.round(Math.sqrt(p.freeBpm / 1000) * 1000);
+        setSlider('freeBpm', bpmSliderVal);
+        setLabel('freeBpmVal', Math.round(p.freeBpm) + ' BPM');
+        const droneBtnEl = q('drone');
+        if (droneBtnEl) droneBtnEl.classList.toggle('active', p.droneMode);
+        setSlider('pulseLength', Math.round(p.pulseLength * 100));
+        setLabel('pulseLengthVal', Math.round(p.pulseLength * 100) + '%');
+
+        // Reverb send
+        setSlider('reverbSend', Math.round(p.reverbSend * 100));
+        setLabel('reverbSendVal', Math.round(p.reverbSend * 100) + '%');
+        setToggle('reverbOn', p.reverbEnabled);
+    }
+
+    function rebuildPlayerCard(p, cardEl) {
+        const wasPlaying = p.playing;
+        stopPlayer(p);
+        updatePlayerCardDOM(p, cardEl);
+        if (wasPlaying) {
+            startPlayer(p);
+            // stopPlayer set p.playing=false before DOM sync, fix the button
+            const masterOnEl = cardEl.querySelector('[data-param="masterOn"]');
+            if (masterOnEl) {
+                masterOnEl.textContent = 'On';
+                masterOnEl.classList.add('active');
+            }
+        }
+        if (typeof syncSwitcherPlayState === 'function') syncSwitcherPlayState();
+        if (typeof syncFooterPlayState === 'function') syncFooterPlayState();
+        return cardEl;
+    }
+
+    function buildSlotsCard(p, cardElRef) {
+        const card = document.createElement('div');
+        card.className = 'player';
+
+        const sec = document.createElement('div');
+        sec.className = 'player-section user-settings-section';
+
+        const headerRow = document.createElement('div');
+        headerRow.className = 'row';
+        const title = document.createElement('div');
+        title.className = 'section-label';
+        title.style.cssText = 'margin-bottom:0;flex:1;';
+        title.textContent = 'User Settings';
+        const saveBtn = makeBtn('Save', false);
+        saveBtn.style.flex = '0 0 auto';
+        saveBtn.style.padding = '3px 10px';
+
+        headerRow.appendChild(title);
+        headerRow.appendChild(saveBtn);
+        sec.appendChild(headerRow);
+
+        const slotsRow1 = document.createElement('div');
+        slotsRow1.className = 'btn-group';
+        slotsRow1.style.marginTop = '6px';
+
+        const slotsRow2 = document.createElement('div');
+        slotsRow2.className = 'btn-group';
+        slotsRow2.style.marginTop = '4px';
+
+        let saveMode = false;
+        const deckIdx = allSlotBtnSets.length;   // capture deck index before push
+        activeSlotIndices[deckIdx] = null;
+
+        const slotBtns = Array.from({length: 10}, (_, i) => {
+            const b = makeBtn(String(i + 1), false);
+            b.addEventListener('click', () => {
+                if (saveMode) {
+                    saveSlot(i, p);
+                    activeSlotIndices[deckIdx] = i;
+                    syncAllSlotStyles();
+                    saveMode = false;
+                    saveBtn.classList.remove('active');
+                    saveBtn.style.borderColor = '';
+                    saveBtn.style.color = '';
+                } else {
+                    if (!slotHasData(i)) return;
+                    const loaded = loadSlot(i, p);
+                    if (loaded) {
+                        activeSlotIndices[deckIdx] = i;
+                        const newCard = rebuildPlayerCard(p, cardElRef[0]);
+                        cardElRef[0] = newCard;
+                        syncAllSlotStyles();
+                    }
+                }
+            });
+            (i < 5 ? slotsRow1 : slotsRow2).appendChild(b);
+            return b;
+        });
+
+        allSlotBtnSets.push({ slotBtns });
+        syncAllSlotStyles();
+
+        saveBtn.addEventListener('click', () => {
+            saveMode = !saveMode;
+            saveBtn.classList.toggle('active', saveMode);
+            saveBtn.style.borderColor = saveMode ? 'var(--danger-text)' : '';
+            saveBtn.style.color      = saveMode ? 'var(--danger-text)' : '';
+        });
+
+        sec.appendChild(slotsRow1);
+        sec.appendChild(slotsRow2);
+        card.appendChild(sec);
+        return card;
+    }
+
+    function buildSetSaveCard(allCardRefs) {
+        const card = document.createElement('div');
+        card.className = 'player';
+
+        const sec = document.createElement('div');
+        sec.className = 'player-section user-settings-section';
+        const headerRow = document.createElement('div');
+        headerRow.className = 'row';
+        const title = document.createElement('div');
+        title.className = 'section-label';
+        title.style.cssText = 'margin-bottom:0;flex:1;';
+        title.textContent = 'Sets';
+        const saveBtn = makeBtn('Save', false);
+        saveBtn.style.flex = '0 0 auto';
+        saveBtn.style.padding = '3px 10px';
+
+        headerRow.appendChild(title);
+        headerRow.appendChild(saveBtn);
+        sec.appendChild(headerRow);
+
+        const slotsRow = document.createElement('div');
+        slotsRow.className = 'btn-group';
+        slotsRow.style.marginTop = '6px';
+
+        let saveMode = false;
+
+        setSlotBtns = Array.from({length: 3}, (_, i) => {
+            const b = makeBtn(String(i + 1), false);
+            b.addEventListener('click', () => {
+                if (saveMode) {
+                    saveSet(i);
+                    activeSetIdx = i;
+                    syncSetStyles();
+                    saveMode = false;
+                    saveBtn.classList.remove('active');
+                    saveBtn.style.borderColor = '';
+                    saveBtn.style.color = '';
+                } else {
+                    if (!setHasData(i)) return;
+                    const loaded = loadSet(i);
+                    if (loaded) {
+                        players.forEach((p, d) => {
+                            const newCard = rebuildPlayerCard(p, allCardRefs[d][0]);
+                            allCardRefs[d][0] = newCard;
+                        });
+                        applyReverbState();
+                        if (reverbCardElRef[0]) {
+                            const newReverbCard = buildReverbCard();
+                            reverbCardElRef[0].parentNode.replaceChild(newReverbCard, reverbCardElRef[0]);
+                            reverbCardElRef[0] = newReverbCard;
+                            applyDeckStripes(newReverbCard.closest('.deck'));
+                        }
+                        activeSetIdx = i;
+                        syncSetStyles();
+                        syncAllSlotStyles();
+                    }
+                }
+            });
+            slotsRow.appendChild(b);
+            return b;
+        });
+
+        saveBtn.addEventListener('click', () => {
+            saveMode = !saveMode;
+            saveBtn.classList.toggle('active', saveMode);
+            saveBtn.style.borderColor = saveMode ? 'var(--danger-text)' : '';
+            saveBtn.style.color      = saveMode ? 'var(--danger-text)' : '';
+        });
+
+        sec.appendChild(slotsRow);
+        card.appendChild(sec);
+        syncSetStyles();
+        return card;
+    }
+
+    // ── Deck switcher ────────────────────────────────────────────────────────
+
+    let activeDeckIdx = 0;
+    let desktopCenterIdx = 2;   // 1-indexed center deck for desktop 3-at-a-time view
+    const deckEls = [];
+    let switcherBtns = [];
+    let selectorIndicator = null;
+    let arrowLeft = null;
+    let arrowRight = null;
+    let deckTitleEls = [];
+
+    // One deck at a time below 1150px: three 340px decks no longer fit
+    function isMobileView() {
+        return window.innerWidth <= 1150;
+    }
+
+    // Sync desktop switcher button lit/unlit state based on player playing state
+    function syncSwitcherPlayState() {
+        switcherBtns.forEach((b, i) => {
+            if (i < players.length) {
+                b.classList.toggle('active', players[i].playing);
+            }
+        });
+        deckTitleEls.forEach((dt, i) => {
+            if (i < players.length) {
+                dt.classList.toggle('active', players[i].playing);
+            }
+        });
+    }
+
+    function syncFooterPlayState() {
+        footerSwitcherBtns.forEach((b, i) => {
+            const isPlaying = players[i] && players[i].playing;
+            const isVisible = (i === activeDeckIdx);
+            b.classList.toggle('active', isPlaying);
+            b.classList.toggle('selected', isVisible);
+        });
+    }
+
+    // Desktop: show 3 decks at a time centered on centerIdx (1-indexed, clamped to [2, NUM_DECKS-1])
+    function showDesktopDecks(centerIdx) {
+        centerIdx = Math.max(2, Math.min(NUM_DECKS - 1, centerIdx));
+        desktopCenterIdx = centerIdx;
+        const visibleSet = [centerIdx - 2, centerIdx - 1, centerIdx]; // 0-indexed
+        deckEls.forEach((el, i) => {
+            el.classList.toggle('deck--hidden', !visibleSet.includes(i));
+        });
+        if (deckTitleEls.length) {
+            let col = 1; // grid columns 1,2,3 are the 3 deck slots
+            deckTitleEls.forEach((dt, i) => {
+                if (visibleSet.includes(i)) {
+                    dt.style.display = '';
+                    dt.style.gridColumn = col++;
+                    dt.classList.add('jiggle');
+                    dt.addEventListener('animationend', () => {
+                        dt.classList.remove('jiggle');
+                    }, { once: true });
+                } else {
+                    dt.style.display = 'none';
+                }
+            });
+        }
+        syncSwitcherPlayState();
+        updateSelectorIndicator();
+        updateArrows();
+    }
+
+    function updateArrows() {
+        if (!arrowLeft || !arrowRight) return;
+        arrowLeft.classList.toggle('hidden', desktopCenterIdx <= 2);
+        arrowRight.classList.toggle('hidden', desktopCenterIdx >= NUM_DECKS - 1);
+    }
+
+    function updateSelectorIndicator() {
+        if (!selectorIndicator || !switcherBtns.length) return;
+        const firstVisible = desktopCenterIdx - 2; // 0-indexed
+        const firstBtn = switcherBtns[firstVisible];
+        const lastBtn = switcherBtns[firstVisible + 2];
+        if (!firstBtn || !lastBtn) return;
+        const trackEl = firstBtn.parentElement;
+        if (!trackEl) return;
+        const trackRect = trackEl.getBoundingClientRect();
+        const firstRect = firstBtn.getBoundingClientRect();
+        const lastRect = lastBtn.getBoundingClientRect();
+        const left = firstRect.left - trackRect.left;
+        const width = lastRect.right - firstRect.left;
+        selectorIndicator.style.left = left + 'px';
+        selectorIndicator.style.width = width + 'px';
+    }
+
+    // Unified showDeck: mobile = single deck, desktop = 3 at a time centered on clicked deck
+    function showDeck(d) {
+        activeDeckIdx = d;
+        if (isMobileView()) {
+            deckEls.forEach((el, i) => {
+                el.classList.toggle('deck--hidden', i !== d);
+            });
+            switcherBtns.forEach((b, i) => {
+                b.classList.toggle('active', i === d);
+            });
+        } else {
+            showDesktopDecks(d + 1); // d is 0-indexed, centerIdx is 1-indexed
+        }
+    }
+
+    // Toggle a deck on/off and sync the switcher + player card button
+    function toggleDeckOnOff(d) {
+        const p = players[d];
+        if (!p) return;
+        const cardEl = document.getElementById('player-' + p.id);
+        const masterOnEl = cardEl ? cardEl.querySelector('[data-param="masterOn"]') : null;
+        if (p.playing) {
+            stopPlayer(p);
+            if (masterOnEl) { masterOnEl.textContent = 'Off'; masterOnEl.classList.remove('active'); }
+        } else {
+            startPlayer(p);
+            if (masterOnEl) { masterOnEl.textContent = 'On'; masterOnEl.classList.add('active'); }
+        }
+        syncSwitcherPlayState();
+        if (typeof syncFooterPlayState === 'function') syncFooterPlayState();
+    }
+
+    let allMuted = true;
+    let muteAllBtnRef = null;
+
+    function applyMuteAll() {
+        if (!allMuted) getAudioCtx();   // ensure context exists and is resumed when turning on
+        players.forEach(p => {
+            if (!p.droneVolGain) return;
+            const target = allMuted ? 0 : p.volume;
+            if (audioCtx) {
+                // click-free: fade in 0.02, fade out 0.03 (shared pteroscillator constants)
+                const now = audioCtx.currentTime;
+                p.droneVolGain.gain.cancelScheduledValues(now);
+                p.droneVolGain.gain.setTargetAtTime(target, now, allMuted ? 0.03 : 0.02);
+            } else {
+                p.droneVolGain.gain.value = target;
+            }
+        });
+    }
+
+    function buildDeckSwitcher(numDecks) {
+        const card = document.createElement('div');
+        card.className = 'player decks-switcher';
+
+        const sec = document.createElement('div');
+        sec.className = 'player-section';
+        sec.style.background = '#141414';
+
+        const headerRow = document.createElement('div');
+        headerRow.className = 'row';
+        const title = document.createElement('div');
+        title.className = 'section-label';
+        title.style.cssText = 'margin-bottom:0;flex:1;';
+        title.textContent = 'Decks';
+
+        const muteAllBtn = makeBtn('All Off', false);
+        muteAllBtn.style.flex = '0 0 auto';
+        muteAllBtn.style.padding = '3px 10px';
+        muteAllBtnRef = muteAllBtn;
+
+        muteAllBtn.addEventListener('click', () => {
+            allMuted = !allMuted;
+            if (typeof syncMuteButtons === 'function') syncMuteButtons();
+            else {
+                muteAllBtn.textContent = allMuted ? 'All Off' : 'All On';
+                muteAllBtn.classList.toggle('active', !allMuted);
+            }
+            applyMuteAll();
+        });
+
+        headerRow.appendChild(title);
+        // muteAllBtn is no longer shown: the header Start / Stop does this job
+        sec.appendChild(headerRow);
+
+        const navWrapper = document.createElement('div');
+        navWrapper.className = 'deck-nav-btns';
+        navWrapper.style.cssText = 'margin-top:6px;width:100%;';
+
+        const btnsRow = document.createElement('div');
+        btnsRow.className = 'deck-selector-track btn-group';
+        btnsRow.style.width = '100%';
+
+        // White rectangle indicator
+        const indicator = document.createElement('div');
+        indicator.className = 'deck-selector-indicator';
+        selectorIndicator = indicator;
+        btnsRow.appendChild(indicator);
+
+        // Deck number buttons (1…N) - click visible & centered (or edge): toggle on/off; click visible & not centered: re-center; click not visible: navigate
+        switcherBtns = Array.from({length: numDecks}, (_, i) => {
+            const b = makeBtn(String(i + 1), false);
+            b.addEventListener('click', () => {
+                if (!isMobileView()) {
+                    const visibleSet = [desktopCenterIdx - 2, desktopCenterIdx - 1, desktopCenterIdx];
+                    if (!visibleSet.includes(i)) {
+                        showDeck(i);
+                    } else {
+                        const centeredIdx = desktopCenterIdx - 1; // 0-indexed
+                        const wouldCenter = Math.max(2, Math.min(NUM_DECKS - 1, i + 1));
+                        if (i === centeredIdx || wouldCenter === desktopCenterIdx) {
+                            toggleDeckOnOff(i);
+                        } else {
+                            showDeck(i);
+                        }
+                    }
+                } else {
+                    showDeck(i);
+                }
+            });
+            btnsRow.appendChild(b);
+            return b;
+        });
+
+        navWrapper.appendChild(btnsRow);
+        sec.appendChild(navWrapper);
+        card.appendChild(sec);
+        return card;
+    }
+
+    // ── Init ──────────────────────────────────────────────────────────────────
+
+    const NUM_DECKS = 5;
+    const area = document.getElementById('playersArea');
+    const allCardRefs = [];
+
+    for (let d = 0; d < NUM_DECKS; d++) {
+        const p = createPlayerState(d);
+        players.push(p);
+        if (d < 3) {
+            startPlayer(p);   // decks 1-3 start playing
+        }
+        // decks 4-5 start off (playing:false is the default)
+
+        const deckWrapper = document.createElement('div');
+        deckWrapper.className = 'deck';
+        deckWrapper.dataset.deck = d;
+        deckEls.push(deckWrapper);
+
+        const playerCard = buildPlayerCard(p);
+        deckWrapper.appendChild(playerCard);
+        const cardRef = [playerCard];
+        allCardRefs.push(cardRef);
+
+        deckWrapper.appendChild(buildSlotsCard(p, cardRef));
+
+        area.appendChild(deckWrapper);
+    }
+
+    // Deck numbers row with arrow buttons (desktop only)
+    const deckNumbersRow = document.createElement('div');
+    deckNumbersRow.className = 'deck-numbers-row';
+
+    arrowLeft = document.createElement('button');
+    arrowLeft.className = 'deck-arrow deck-arrow--left hidden';
+    arrowLeft.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><rect width="28" height="28" rx="2" fill="#555"/><path d="M16 8 L10 14 L16 20" fill="none" stroke="black" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    arrowLeft.addEventListener('click', () => {
+        showDesktopDecks(desktopCenterIdx - 1);
+    });
+    deckNumbersRow.appendChild(arrowLeft);
+
+    for (let i = 0; i < NUM_DECKS; i++) {
+        const dt = document.createElement('div');
+        dt.className = 'deck-title';
+        dt.textContent = String(i + 1);
+        dt.style.cursor = 'pointer';
+        dt.addEventListener('click', () => {
+            toggleDeckOnOff(i);
+        });
+        deckNumbersRow.appendChild(dt);
+        deckTitleEls.push(dt);
+    }
+
+    arrowRight = document.createElement('button');
+    arrowRight.className = 'deck-arrow deck-arrow--right';
+    arrowRight.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><rect width="28" height="28" rx="2" fill="#555"/><path d="M12 8 L18 14 L12 20" fill="none" stroke="black" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    arrowRight.addEventListener('click', () => {
+        showDesktopDecks(desktopCenterIdx + 1);
+    });
+    deckNumbersRow.appendChild(arrowRight);
+
+    area.appendChild(deckNumbersRow);
+
+    // Deck switcher (only player decks, no R button)
+    area.appendChild(buildDeckSwitcher(NUM_DECKS));
+
+    // ── Footer deck buttons (mobile) ──────────────────────────────────────────
+    let footerSwitcherBtns = [];
+    let footerMuteBtnRef = null;
+
+    (function buildFooterDeckBtns() {
+        const container = document.getElementById('footer-deck-btns');
+        for (let i = 0; i < NUM_DECKS; i++) {
+            const b = makeBtn(String(i + 1), i === 0);
+            b.addEventListener('click', () => {
+                if (i === activeDeckIdx) {
+                    toggleDeckOnOff(i);
+                } else {
+                    showDeck(i);
+                }
+            });
+            container.appendChild(b);
+            footerSwitcherBtns.push(b);
+        }
+        const muteBtn = makeBtn('Off', false);
+        footerMuteBtnRef = muteBtn;
+        muteBtn.addEventListener('click', () => {
+            allMuted = !allMuted;
+            syncMuteButtons();
+            applyMuteAll();
+        });
+        // muteBtn is no longer shown: the header Start / Stop does this job
+    })();
+
+    // Patch showDeck to also sync footer buttons
+    const _origShowDeck = showDeck;
+    showDeck = function(d) {
+        _origShowDeck(d);
+        if (isMobileView()) {
+            syncFooterPlayState();
+        } else {
+            footerSwitcherBtns.forEach((b, i) => {
+                const visibleSet = [desktopCenterIdx - 2, desktopCenterIdx - 1, desktopCenterIdx];
+                b.classList.toggle('active', visibleSet.includes(i));
+                b.classList.remove('selected');
+            });
+        }
+    };
+
+    // Apply initial state: desktop shows decks 1-2-3, mobile shows deck 1
+    if (isMobileView()) {
+        showDeck(0);
+    } else {
+        showDesktopDecks(2); // center on deck 2 (1-indexed) → shows decks 0,1,2
+        // sync footer buttons for desktop initial state
+        footerSwitcherBtns.forEach((b, i) => {
+            b.classList.toggle('active', i < 3);
+        });
+    }
+
+    // Helper to sync both mute buttons (desktop: "All Off/On", mobile: "Off/On")
+    function syncMuteButtons() {
+        const desktopLabel = allMuted ? 'All Off' : 'All On';
+        const mobileLabel = allMuted ? 'Off' : 'On';
+        const active = !allMuted;
+        const toggle = document.getElementById('toggle');
+        toggle.textContent = allMuted ? 'Start' : 'Stop';
+        toggle.classList.toggle('active', active);
+        if (muteAllBtnRef) {
+            muteAllBtnRef.textContent = desktopLabel;
+            muteAllBtnRef.classList.toggle('active', active);
+        }
+        if (footerMuteBtnRef) {
+            footerMuteBtnRef.textContent = mobileLabel;
+            footerMuteBtnRef.classList.toggle('active', active);
+        }
+    }
+
+    // Set Save panel
+    const setSaveWrapper = document.createElement('div');
+    setSaveWrapper.className = 'deck set-save-wrapper';
+    setSaveWrapper.appendChild(buildSetSaveCard(allCardRefs));
+    area.appendChild(setSaveWrapper);
+    applyDeckStripes(setSaveWrapper);
+
+    // Reverb card - always visible on both desktop and mobile
+    const reverbDeckWrapper = document.createElement('div');
+    reverbDeckWrapper.className = 'deck reverb-card-wrapper';
+    reverbCardElRef[0] = buildReverbCard();
+    reverbDeckWrapper.appendChild(reverbCardElRef[0]);
+    area.appendChild(reverbDeckWrapper);
+
+    // ── Apply alternating gray backgrounds across all sections in each deck ──
+    function applyDeckStripes(deckEl) {
+        const sections = deckEl.querySelectorAll('.player-section');
+        sections.forEach((sec, i) => {
+            if (sec.classList.contains('noise-section')) return;
+            sec.style.background = (i % 2 === 0) ? '#141414' : '#1a1a1a';
+        });
+    }
+
+    deckEls.forEach(d => applyDeckStripes(d));
+    applyDeckStripes(reverbDeckWrapper);
+
+    applyMuteAll();   // apply initial muted state (drone gain = 0)
+
+    // ── Update selector indicator once layout is ready ──
+    requestAnimationFrame(() => updateSelectorIndicator());
+
+    // ── Handle resize: re-apply deck visibility for mobile↔desktop transitions ──
+    window.addEventListener('resize', debounce(() => {
+        if (isMobileView()) {
+            showDeck(activeDeckIdx);
+        } else {
+            showDesktopDecks(desktopCenterIdx);
+            footerSwitcherBtns.forEach((b, i) => {
+                const visibleSet = [desktopCenterIdx - 2, desktopCenterIdx - 1, desktopCenterIdx];
+                b.classList.toggle('active', visibleSet.includes(i));
+            });
+        }
+        syncMuteButtons();
+    }, 150));
+
+    // ── Seed factory presets: slots 0-4 → decks 1-5 and set 0 ──────────
+    if (!localStorage.getItem('globalnoise_presets_seeded_v2')) {
+        players.forEach((p, i) => saveSlot(i, p));
+        // activate slot i on each deck
+        players.forEach((_, i) => { activeSlotIndices[i] = i; });
+        saveSet(0);
+        activeSetIdx = 0;
+        syncAllSlotStyles();
+        syncSetStyles();
+        localStorage.setItem('globalnoise_presets_seeded_v2', '1');
+    }
+
+    // ── Start / Stop (header button and spacebar) ──
+    function togglePlay() {
+        if (allMuted) {
+            const firstStart = !audioCtx;
+            getAudioCtx();   // created or resumed inside the click or key press
+            // First Start: the decks marked as playing get their sound now
+            if (firstStart) players.forEach(p => { if (p.playing) startPlayer(p); });
+        }
+        allMuted = !allMuted;
+        applyMuteAll();
+        syncMuteButtons();
+    }
+
+    document.getElementById('toggle').addEventListener('click', togglePlay);
+
+    document.addEventListener('keydown', (e) => {
+        if (e.code !== 'Space') return;
+        e.preventDefault();
+        if (e.repeat) return;
+        togglePlay();
+    });
+
+    // Stop a focused button from also firing its own click on key release
+    document.addEventListener('keyup', (e) => {
+        if (e.code === 'Space') e.preventDefault();
+    });
+
+    // Back from a hidden tab: if the system suspended the audio, show Start again
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState !== 'visible' || allMuted || !audioCtx) return;
+        if (audioCtx.state !== 'running') togglePlay();
+    });
+
+    // Menu panel: icon toggles, click outside or Escape closes
+    const menuBtn = document.getElementById('menuBtn');
+    const panel = document.getElementById('panel');
+
+    function setPanel(open) {
+        panel.hidden = !open;
+        menuBtn.setAttribute('aria-expanded', String(open));
+    }
+
+    menuBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        setPanel(panel.hidden);
+    });
+
+    document.addEventListener('click', function(e) {
+        if (!panel.hidden && !panel.contains(e.target)) setPanel(false);
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && !panel.hidden) setPanel(false);
+    });
+    </script>
+</body>
+</html>
