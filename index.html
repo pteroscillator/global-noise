@@ -116,7 +116,7 @@
             color: var(--border-hover);
             cursor: pointer;
             line-height: 0;
-            transition: color 0.3s;
+            transition: none; /* buttons never fade */
         }
 
         .menu-btn:hover,
@@ -158,12 +158,17 @@
             background: var(--border);
         }
 
+        .qr-link {
+            display: block;
+            width: 160px;
+            margin: 0 auto;
+            flex-shrink: 0;
+        }
+
         .qr {
             display: block;
             width: 160px;
             height: 160px;
-            margin: 0 auto;
-            flex-shrink: 0;
         }
 
         .about {
@@ -175,8 +180,9 @@
             color: var(--text-dim);
         }
 
-        .version {
+        .credit {
             font-size: 11px;
+            line-height: 1.5;
             text-align: center;
             color: var(--text-dim);
         }
@@ -200,7 +206,7 @@
             text-decoration: none;
             text-align: center;
             cursor: pointer;
-            transition: all 0.3s;
+            transition: none; /* buttons never fade */
         }
 
         .btn {
@@ -251,6 +257,13 @@
 
         .panel .btn {
             width: 100%;
+        }
+
+        /* a link does not centre its text in height, a button does */
+        .panel a.btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
         input[type="range"] {
@@ -377,7 +390,7 @@
             overflow-x: hidden;
         }
 
-        .panel .exit-link {
+        .panel a.btn {
             flex: none;
             padding: 8px 20px;
             font-size: 12px;
@@ -479,7 +492,7 @@
             color: var(--text);
             font-size: 11px;
             cursor: pointer;
-            transition: all 0.3s;
+            transition: none; /* buttons never fade */
             text-transform: uppercase;
             letter-spacing: 1px;
         }
@@ -833,15 +846,22 @@
     </header>
 
     <div class="panel" id="panel" hidden>
-        <img src="pteroscillator-QRcode.svg" class="qr" width="160" height="160" alt="QR code to pteroscillator.github.io">
-        <div class="about">
+        <a class="qr-link" href="https://pteroscillator.github.io/"><img src="pteroscillator-QRcode.svg" class="qr" width="160" height="160" alt="QR code to pteroscillator.github.io"></a>
+        <a class="btn" href="https://pteroscillator.github.io/">Home</a>
+
+        <div class="panel-section about">
             <p>Global Noise makes long, slowly changing soundscapes. There are five decks, and each one is a small instrument: a tone with its harmonics, a noise, an arpeggiator and a pulse. In Drone mode, the sound stays on instead of pulsing.</p>
             <p>Each deck has its own tempo, so the pulses move in and out of step with each other. All the decks share one reverb.</p>
             <p>Press Start: three decks play at once. Change one slider at a time, then add the other decks.</p>
             <p>You can save the settings of a deck, or all the decks together as a set. They stay in your browser and are not sent anywhere.</p>
         </div>
-        <a class="btn exit-link" href="https://pteroscillator.github.io/">Exit</a>
-        <p class="version">v1.0.0</p>
+
+        <div class="panel-section credit">
+            <div>
+                <p>by pteroscillator</p>
+                <p>v1.0.1</p>
+            </div>
+        </div>
     </div>
 
     <div class="players-area">
